@@ -57,7 +57,8 @@
 /* ---------- 2. 기본 + 레이아웃 ---------- */
 body {
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto; /* 창이 아주 낮을 때는 요소를 줄이거나 숨기지 않고 스크롤되게 함 */
   word-break: keep-all;
   background-color: var(--paper);
   color: var(--ink);
@@ -73,6 +74,7 @@ body {
 .poster {
   position: relative;
   height: 100dvh;
+  min-height: 36rem; /* 이보다 낮은 창에서는 포스터가 더 줄지 않고 스크롤됨 */
   /* 위아래 여백 / 좌우 여백을 따로 줌 (좌우를 더 넓게) */
   padding: clamp(1.5rem, 4vw, 2.2rem) clamp(1.75rem, 5vw, 3.2rem);
   display: grid;
@@ -131,36 +133,36 @@ body {
   letter-spacing: 0.18em;
 }
 
-/* 양 액자 */
+/* 양 액자: 맨 윗줄에 이름표 두 개, 그 아래 전부 양 그림
+   (이름표가 양 위에 겹쳐 놓이지 않고 자기 자리가 있어서 절대 사라지지 않음) */
 .frame {
-  position: relative; /* 안에 있는 이름표(.tag)의 기준점 */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.2rem 0.5rem;
   min-height: 0; /* 안 쓰면 그리드 칸 밖으로 튀어나올 수 있음 */
-  padding: clamp(0.75rem, 3vw, 1.75rem); /* 양이 테두리에 붙지 않게 안쪽 여백 */
+  padding: clamp(0.5rem, 2vw, 1.1rem) clamp(0.75rem, 3vw, 1.75rem)
+    clamp(0.75rem, 3vw, 1.75rem);
   border: 4px double var(--ink);
   background: var(--tint);
-  container-type: size; /* 액자 크기를 기준으로 아래 @container 규칙(이름표)이 적용됨 */
 }
-
-/* 액자 모서리 이름표 (장식이라서, 액자가 작아 양과 겹칠 만하면 자동으로 빠짐) */
 .tag {
-  display: none;
-  position: absolute;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.2em;
+  white-space: nowrap;
 }
 .tag-tl {
-  top: 0.55rem;
-  left: 0.75rem;
+  grid-column: 1;
+  grid-row: 1;
 }
 .tag-br {
-  right: 0.75rem;
-  bottom: 0.55rem;
+  grid-column: 2;
+  grid-row: 1;
 }
-@container (min-width: 340px) and (min-height: 280px) {
-  .tag {
-    display: block;
-  }
+.frame .sheep {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 /* 부제: 부적 주문처럼 세로로 두 줄 (오른쪽 줄이 먼저 읽힘) */
@@ -171,7 +173,8 @@ body {
   padding: 0 0.6rem;
   border-left: 1px solid var(--ink);
   border-right: 1px solid var(--ink);
-  font-size: clamp(0.8rem, 1.7vw, 1.2rem);
+  /* 폭 기준과, 낮은 창에서 세로 글자가 잘리지 않도록 높이 기준 중 작은 쪽 */
+  font-size: min(clamp(0.8rem, 1.7vw, 1.2rem), calc((100vh - 11rem) / 22));
   font-weight: 800;
   letter-spacing: 0.5em;
   line-height: 2;
