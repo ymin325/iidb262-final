@@ -38,7 +38,8 @@ function centerYang() {
   const m = ctx.measureText("양");
 
   // 세로: 글자가 칠해진 영역의 가운데 vs 동그라미의 가운데
-  const glyphCenterY = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  const glyphCenterY =
+    baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
   const moveY = circleBox.height / 2 - glyphCenterY; // 이만큼 아래로 옮기면 가운데
 
   // 가로: 글자가 칠해진 영역의 가운데 vs 글자 칸의 가운데
@@ -146,7 +147,16 @@ function animate() {
 animate();
 
 /* ---------- 3. 클릭 ---------- */
-const stampTexts = ["福", "대박", "A+", "과제 끝", "丁未", "복 충전", "합격", "메에~"];
+const stampTexts = [
+  "福",
+  "대박",
+  "A+",
+  "과제 끝",
+  "丁未",
+  "복 충전",
+  "합격",
+  "메에~",
+];
 let count = 0; // 지금까지 클릭한 횟수
 
 poster.addEventListener("click", (e) => {
