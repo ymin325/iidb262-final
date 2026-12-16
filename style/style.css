@@ -463,8 +463,10 @@ body {
     grid-row: 2;
     writing-mode: horizontal-tb;
     text-orientation: mixed;
-    /* 화면 폭에서 여백을 빼고, 글자 수(약 6)로 나눠서 한 줄에 딱 맞게 */
-    font-size: calc((100vw - 4rem) / 6.1);
+    /* 폭 기준: 화면 폭에서 여백을 빼고, 글자 수(약 6)로 나눠서 한 줄에 딱 맞게
+       높이 기준: 화면 높이의 9%를 넘지 않게 (제목이 너무 커서 양이 작아지는 것을 막음)
+       → 둘 중 작은 쪽을 씀 */
+    font-size: min(calc((100vw - 4rem) / 6.1), 9vh);
     line-height: 1.05;
     translate: none;
   }
@@ -488,6 +490,11 @@ body {
   .frame {
     grid-column: 1;
     grid-row: 4;
+    padding: clamp(
+      0.4rem,
+      1.5vw,
+      1rem
+    ); /* 쌓는 배치에서는 안쪽 여백을 줄여서 양을 더 크게 */
   }
   .bottom {
     grid-column: 1;
@@ -495,14 +502,6 @@ body {
   }
   .year {
     font-size: clamp(1.8rem, 13vw, 2.9rem);
-  }
-}
-
-/* (2-1) 쌓는 배치인데 화면이 낮으면(가로로 눕힌 폰 등): 제목이 높이를 넘지 않게 글자 크기에 높이 기준(11vh)을 추가 */
-@media (max-width: 600px) and (max-height: 600px),
-  (orientation: portrait) and (max-height: 600px) {
-  .title {
-    font-size: min(calc((100vw - 4rem) / 6.1), 11vh);
   }
 }
 
