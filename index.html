@@ -3,21 +3,270 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>[IIDB262] 손우성 123456789</title>
+    <title>새해 복 많이 받으란양 — IIDB262 기말 웹포스터</title>
     <link rel="stylesheet" href="./style/reset.css" />
     <link rel="stylesheet" href="./style/style.css" />
-    <script src="./script/toggle.js" defer></script>
+    <script src="./script/poster.js" defer></script>
   </head>
-  <body>
-    <div class="section flow">
-      <div class="wrapper flow">
-        <h1>래퍼 공간 내부입니다</h1>
-        <div class="grid">
-          <div class="box selected">1</div>
-          <div class="box">2</div>
-          <div class="box">3</div>
+  <body data-theme="0">
+    <main class="poster">
+      <!-- 맨 위 한 줄 -->
+      <header class="top">
+        <span>丁未年 · 新年 福符</span>
+        <span class="mid">유효기간 2027.01.01 — 12.31</span>
+        <span>NO.2027</span>
+      </header>
+
+      <!-- 양이 들어가는 액자. 양은 SVG(벡터 그림)로 그렸어요 -->
+      <section class="frame">
+        <span class="tag tag-tl">赤羊之年</span>
+        <span class="tag tag-br">第 2027 號</span>
+        <svg
+          class="sheep"
+          viewBox="0 0 200 170"
+          role="img"
+          aria-label="붉은 솜구름 양"
+        >
+          <defs>
+            <!-- 소용돌이는 한 번만 그려두고, 아래에서 6군데에 복사해서 씀 -->
+            <path
+              id="swirl"
+              class="swirl"
+              d="M-2 0 a2 2 0 0 1 4 0 a4 4 0 0 1 -8 0 a6 6 0 0 1 12 0 a8 8 0 0 1 -16 0"
+            />
+          </defs>
+
+          <!-- 털: 큰 타원 1개 + 테두리를 따라 동그라미 12개 (30도 간격)
+               data-x, data-y = 그림 안에서의 제자리 (JS가 이 자리를 기준으로 용수철처럼 움직임) -->
+          <g class="wool">
+            <ellipse cx="100" cy="80" rx="62" ry="48" />
+            <circle
+              class="puff"
+              cx="162"
+              cy="80"
+              r="24"
+              data-x="162"
+              data-y="80"
+            />
+            <circle
+              class="puff"
+              cx="154"
+              cy="104"
+              r="24"
+              data-x="154"
+              data-y="104"
+            />
+            <circle
+              class="puff"
+              cx="131"
+              cy="122"
+              r="24"
+              data-x="131"
+              data-y="122"
+            />
+            <circle
+              class="puff"
+              cx="100"
+              cy="128"
+              r="24"
+              data-x="100"
+              data-y="128"
+            />
+            <circle
+              class="puff"
+              cx="69"
+              cy="122"
+              r="24"
+              data-x="69"
+              data-y="122"
+            />
+            <circle
+              class="puff"
+              cx="46"
+              cy="104"
+              r="24"
+              data-x="46"
+              data-y="104"
+            />
+            <circle
+              class="puff"
+              cx="38"
+              cy="80"
+              r="24"
+              data-x="38"
+              data-y="80"
+            />
+            <circle
+              class="puff"
+              cx="46"
+              cy="56"
+              r="24"
+              data-x="46"
+              data-y="56"
+            />
+            <circle
+              class="puff"
+              cx="69"
+              cy="38"
+              r="24"
+              data-x="69"
+              data-y="38"
+            />
+            <circle
+              class="puff"
+              cx="100"
+              cy="32"
+              r="24"
+              data-x="100"
+              data-y="32"
+            />
+            <circle
+              class="puff"
+              cx="131"
+              cy="38"
+              r="24"
+              data-x="131"
+              data-y="38"
+            />
+            <circle
+              class="puff"
+              cx="154"
+              cy="56"
+              r="24"
+              data-x="154"
+              data-y="56"
+            />
+          </g>
+
+          <!-- 소용돌이 6개: 60도 간격으로 똑같이 (털과 같이 움직이도록 똑같은 data-x, data-y를 가짐) -->
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="162"
+            y="80"
+            data-x="162"
+            data-y="80"
+          />
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="131"
+            y="122"
+            data-x="131"
+            data-y="122"
+          />
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="69"
+            y="122"
+            data-x="69"
+            data-y="122"
+          />
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="38"
+            y="80"
+            data-x="38"
+            data-y="80"
+          />
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="69"
+            y="38"
+            data-x="69"
+            data-y="38"
+          />
+          <use
+            class="swirl-use"
+            href="#swirl"
+            x="131"
+            y="38"
+            data-x="131"
+            data-y="38"
+          />
+
+          <!-- 얼굴 -->
+          <ellipse
+            class="ear"
+            cx="66"
+            cy="84"
+            rx="14"
+            ry="6"
+            transform="rotate(-26 66 84)"
+          />
+          <ellipse
+            class="ear"
+            cx="134"
+            cy="84"
+            rx="14"
+            ry="6"
+            transform="rotate(26 134 84)"
+          />
+          <ellipse class="face" cx="100" cy="100" rx="22" ry="30" />
+          <circle class="eye" cx="91" cy="92" r="6.5" />
+          <circle class="eye" cx="109" cy="92" r="6.5" />
+          <circle class="pupil" cx="91" cy="92" r="3.2" />
+          <circle class="pupil" cx="109" cy="92" r="3.2" />
+          <ellipse class="nose" cx="100" cy="116" rx="6" ry="2.8" />
+        </svg>
+      </section>
+
+      <!-- 제목: 넓을 땐 세로쓰기, 좁을 땐 가로쓰기 (CSS에서 바뀜) -->
+      <h1 class="title">
+        <span class="word">새해</span><span class="word">복</span
+        ><span class="word">많이</span>
+        <span class="line2"
+          ><span class="word"
+            >받으란<em><span>양</span></em></span
+          ></span
+        >
+      </h1>
+
+      <!-- 부제: 부적에 쓰는 주문처럼 세로로 두 줄 -->
+      <p class="sub">
+        <span>붉은 양의 해 무탈한 한 해</span>
+        <span>萬事亨通 學業成就 無病長壽</span>
+      </p>
+
+      <!-- 맨 아래: 연도, 낙관(도장), 설명서 -->
+      <footer class="bottom">
+        <!-- .bottom 칸의 폭에 따라 안쪽(.bottom-in) 배치가 바뀜 (CSS @container) -->
+        <div class="bottom-in">
+          <div class="year-box">
+            <span class="year">2027</span>
+            <span class="seal">丁未</span>
+          </div>
+          <div class="info">
+            <p>
+              <b>효능</b>
+              <span
+                ><span class="ln">복 99% · 양털 1%</span
+                ><span class="ln">학점 A+ · 마감 연장</span
+                ><span class="ln">통잠 보장</span></span
+              >
+            </p>
+            <p>
+              <b>사용법</b>
+              <span
+                ><span class="ln">지갑 속에 넣고</span
+                ><span class="ln">책상 위에 두고</span
+                ><span class="ln">마감 전날 보기</span></span
+              >
+            </p>
+            <p>
+              <b>주의</b>
+              <span
+                ><span class="ln">메에~ 하고 웁니다</span
+                ><span class="ln">유효기간 2027년</span
+                ><span class="ln">한 해뿐입니다</span></span
+              >
+            </p>
+          </div>
         </div>
-      </div>
-    </div>
+      </footer>
+    </main>
   </body>
 </html>

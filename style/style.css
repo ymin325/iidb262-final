@@ -1,61 +1,520 @@
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
+/* =========================================================
+   새해 복 많이 받으란양 — 붉은 양의 해 부적 웹포스터
+   1. 색 변수 (디자인 토큰)
+   2. 기본 + 포스터 레이아웃 (CSS Grid)
+   3. 각 부분 꾸미기
+   4. 양 (SVG) 꾸미기 + 호버 / 클릭 효과
+   5. 도장
+   6. 반응형 (Media Query)  ← 덮어써야 해서 맨 아래
+   ========================================================= */
+
+/* ---------- 1. 색 변수 ---------- */
+:root {
+  /* 기본 색: 황색 종이 + 붉은 잉크 (oklch 사용) */
+  --paper: oklch(0.87 0.16 95);
+  --ink: oklch(0.48 0.19 29);
+  --wool: oklch(0.55 0.21 29);
+  --shadow: oklch(0.33 0.12 29);
+  --head: oklch(0.22 0.03 35);
+  --tint: oklch(0.48 0.19 29 / 0.08);
+
+  --font-title: "Apple Myungjo", "Noto Serif KR", "Batang", serif;
+
+  /* 마우스 위치 (-0.5 ~ 0.5). JS가 마우스를 움직일 때마다 바꿔줌 */
+  --x: 0;
+  --y: 0;
 }
 
+/* 클릭할 때마다 JS가 body의 data-theme 숫자를 바꿈 → 색 변수가 통째로 바뀜 */
+[data-theme="1"] {
+  /* 붉은 종이 + 금빛 */
+  --paper: oklch(0.52 0.21 29);
+  --ink: oklch(0.9 0.14 95);
+  --wool: oklch(0.9 0.14 95);
+  --shadow: oklch(0.33 0.12 29);
+  --head: oklch(0.22 0.03 35);
+  --tint: oklch(0.9 0.14 95 / 0.1);
+}
+[data-theme="2"] {
+  /* 남색 종이 + 금빛 */
+  --paper: oklch(0.26 0.06 270);
+  --ink: oklch(0.82 0.14 85);
+  --wool: oklch(0.82 0.14 85);
+  --shadow: oklch(0.5 0.1 85);
+  --head: oklch(0.92 0.03 90);
+  --tint: oklch(0.82 0.14 85 / 0.1);
+}
+[data-theme="3"] {
+  /* 분홍 종이 */
+  --paper: oklch(0.86 0.07 5);
+  --ink: oklch(0.38 0.14 5);
+  --wool: oklch(0.62 0.2 5);
+  --shadow: oklch(0.38 0.14 5);
+  --head: oklch(0.22 0.03 35);
+  --tint: oklch(0.38 0.14 5 / 0.08);
+}
+
+/* ---------- 2. 기본 + 레이아웃 ---------- */
 body {
-  word-break: keep-all;
   margin: 0;
-}
-
-.section {
-}
-
-.wrapper {
-  padding-block: 1.25rem;
-  background: oklch(0.95 0 0);
-  max-width: 80rem;
-  padding-inline: 2.5rem;
-  margin-inline: auto;
-}
-
-.flow > *:has(+ *) {
-  margin-block-end: 1em;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
-.box {
-  /* max-width: 18.75rem; */
-  background: oklch(0.45 0.2 250);
-  color: oklch(0.9 0.05 250);
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-align: center;
-  align-content: center;
-  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  word-break: keep-all;
+  background-color: var(--paper);
+  color: var(--ink);
   transition:
-    background 300ms ease-out,
-    color 300ms ease-out;
+    background-color 400ms,
+    color 400ms;
+}
 
-  &:hover {
-    background: oklch(0.6 0.2 250);
-    color: oklch(1 0 250);
+/* 포스터 = 화면 전체. Grid로 영역을 나눔
+   넓은 화면:  [ top      top      top  ]
+               [ 양 액자 | 부제 | 제목  ]
+               [ 아래    | 부제 | 제목  ]   */
+.poster {
+  position: relative;
+  height: 100dvh;
+  /* 위아래 여백 / 좌우 여백을 따로 줌 (좌우를 더 넓게) */
+  padding: clamp(1.5rem, 4vw, 2.2rem) clamp(1.75rem, 5vw, 3.2rem);
+  display: grid;
+  /* minmax(0, 1fr) = 아무리 좁아져도 0까지 줄어들 수 있음 → 옆 칸(부제, 제목)을 밀어내지 않음 */
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0.75rem;
+  column-gap: clamp(1.5rem, 4vw, 3.5rem); /* 액자와 세로 제목 사이 간격 */
+  cursor: crosshair;
+  background-image: radial-gradient(ellipse at 25% 15%, oklch(1 0 0 / 0.3), transparent 60%);
+
+  /* 이중 테두리 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.6rem;
+    border: 4px double var(--ink);
+    pointer-events: none;
+  }
+}
+
+.top {
+  grid-column: 1 / -1;
+}
+.frame {
+  grid-column: 1;
+  grid-row: 2;
+}
+.sub {
+  grid-column: 2;
+  grid-row: 2 / 4;
+}
+.title {
+  grid-column: 3;
+  grid-row: 2 / 4;
+}
+.bottom {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* ---------- 3. 각 부분 ---------- */
+.top {
+  display: flex;
+  flex-wrap: wrap; /* 좁으면 가운데 문구가 다음 줄로 내려옴 (숨기지 않음) */
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+/* 양 액자 */
+.frame {
+  position: relative; /* 안에 있는 이름표(.tag)의 기준점 */
+  min-height: 0; /* 안 쓰면 그리드 칸 밖으로 튀어나올 수 있음 */
+  padding: clamp(0.75rem, 3vw, 1.75rem); /* 양이 테두리에 붙지 않게 안쪽 여백 */
+  border: 4px double var(--ink);
+  background: var(--tint);
+  container-type: size; /* 액자 크기를 기준으로 아래 @container 규칙(이름표)이 적용됨 */
+}
+
+/* 액자 모서리 이름표 (장식이라서, 액자가 작아 양과 겹칠 만하면 자동으로 빠짐) */
+.tag {
+  display: none;
+  position: absolute;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+.tag-tl {
+  top: 0.55rem;
+  left: 0.75rem;
+}
+.tag-br {
+  right: 0.75rem;
+  bottom: 0.55rem;
+}
+@container (min-width: 340px) and (min-height: 280px) {
+  .tag {
+    display: block;
+  }
+}
+
+/* 부제: 부적 주문처럼 세로로 두 줄 (오른쪽 줄이 먼저 읽힘) */
+.sub {
+  writing-mode: vertical-rl;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0.6rem;
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  font-size: clamp(0.8rem, 1.7vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.5em;
+  line-height: 2;
+
+  & span {
+    display: block; /* 한 줄(=세로 한 열)씩 */
+    white-space: nowrap;
+  }
+}
+
+/* 제목: 세로쓰기 */
+.title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  align-self: start;
+  font-family: var(--font-title);
+  /* 높이와 폭 중 작은 쪽을 기준으로 글자 크기가 정해짐 (세로쓰기 제목은 폭의 약 27%를 차지) */
+  font-size: min(13vh, 10.6vw);
+  font-weight: 900;
+  line-height: 1.08;
+  -webkit-text-stroke: 0.03em currentColor; /* 글자 테두리를 입혀서 붓글씨처럼 두껍게 */
+  margin-top: clamp(0.3rem, 1.5vh, 0.7rem); /* 맨 위 선과 글자 사이 여백 */
+  translate: calc(var(--x) * -10px) calc(var(--y) * -6px);
+  transition: translate 300ms ease-out;
+
+  /* 세로쓰기에서는 띄어쓰기가 사라져서, 단어 사이 간격을 직접 줌 */
+  & .word {
+    display: inline-block;
+    margin-inline-end: 0.3em;
+  }
+  & .line2 {
+    display: block;
+    margin-block-start: 0.12em; /* 첫째 줄과의 간격 (세로쓰기에서는 오른쪽 여백) */
+  }
+  & .line2 .word {
+    margin: 0;
   }
 
-  &.selected {
-    background: oklch(0.45 0.2 30);
-    color: oklch(0.9 0.05 30);
+  /* "양" 한 글자만 동그란 도장처럼 */
+  & em {
+    display: inline-grid;
+    place-items: center; /* 글자를 동그라미 한가운데에 */
+    font-size: 1.15em; /* "양"만 조금 더 크게 (강조) */
+    width: 1.2em;
+    height: 1.2em;
+    margin-top: 0.2em; /* 앞 글자(받으란)와 띄우기 (세로쓰기일 때는 위쪽 간격) */
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-style: normal;
+    line-height: 1;
+    writing-mode: horizontal-tb; /* 동그라미 안에서는 가로쓰기로 해야 가운데에 맞음 */
+    box-sizing: border-box;
 
-    &:hover {
-      background: oklch(0.6 0.2 30);
-      color: oklch(1 0 30);
+    /* 글자(span)의 위치를 JS가 잰 값(--gx, --gy)만큼 옮겨서 정확히 가운데로.
+       폰트마다 글자 위아래 여백이 달라서, 숫자를 직접 정해두면 컴퓨터마다 어긋남 */
+    & span {
+      translate: var(--gx, 0) var(--gy, 0);
     }
+    -webkit-text-stroke: 0;
+  }
+}
+
+/* 아래 영역: .bottom 칸의 폭에 따라 배치가 바뀜 (숨기는 건 없음)
+   좁음   : 연도 → 설명서(칸마다 한 줄로 이어서) 를 위아래로
+   중간   : 연도 → 설명서 3칸 (칸마다 3줄)
+   넓음   : 연도 옆에 설명서 3칸 */
+.bottom {
+  container-type: inline-size; /* 이 칸의 폭을 기준으로 아래 @container 규칙이 적용됨 */
+}
+.bottom-in {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.year-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.year {
+  font-size: clamp(1.6rem, 5.8vw, 3.2rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 800;
+  writing-mode: vertical-rl;
+  rotate: calc(var(--x) * 16deg - 4deg); /* 마우스 따라 기울어짐 */
+  transition: rotate 300ms ease-out;
+}
+
+.info {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr; /* 좁을 땐 한 칸씩 위아래로 */
+  row-gap: 0.25rem;
+  padding: 0.4rem 0.2rem;
+  border: 1.5px dashed var(--ink);
+  border-radius: 3px;
+  /* cqi = .bottom 칸 폭의 1% → 칸이 좁아질수록 글자도 같이 작아짐 */
+  font-size: clamp(0.62rem, 2.7cqi, 0.72rem);
+  font-weight: 600;
+  line-height: 1.55;
+
+  /* 라벨(b)은 왼쪽 칸, 글자(span)는 오른쪽 칸 → 여러 줄이어도 글자가 라벨 옆에 맞춰 정렬됨 */
+  & p {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5em;
+    align-items: start;
+    padding: 0 0.55rem;
+  }
+  & p + p {
+    padding-top: 0.25rem;
+    border-top: 1.5px dashed var(--ink);
+  }
+  /* 제목 라벨: 도장 찍은 듯한 작은 칩 */
+  & b {
+    padding: 0 0.45em;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--paper);
+    transition:
+      background-color 400ms,
+      color 400ms;
+  }
+  /* 문구는 한 줄씩(.ln). 좁을 땐 " / "로 이어서 쓰고, 넓을 땐 줄을 나눔 */
+  & .ln {
+    display: inline;
+  }
+  & .ln + .ln::before {
+    content: " / ";
+  }
+}
+
+/* 중간 폭 이상: 설명서를 3칸으로 */
+@container (min-width: 440px) {
+  .info {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: clamp(0.58rem, 2cqi, 0.72rem);
+  }
+  .info p + p {
+    padding-top: 0;
+    border-top: 0;
+    border-left: 1.5px dashed var(--ink);
+  }
+  .info .ln {
+    display: block;
+  }
+  .info .ln + .ln::before {
+    content: none;
+  }
+}
+
+/* 넓은 폭: 연도와 설명서를 한 줄에 */
+@container (min-width: 700px) {
+  .bottom-in {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .info {
+    flex: 1;
+    font-size: clamp(0.6rem, 1.55cqi, 0.72rem);
+  }
+}
+
+/* ---------- 4. 양 (SVG) ---------- */
+.sheep {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* 털이 밀려나서 그림 영역 밖으로 가도 잘리지 않게 */
+  filter: drop-shadow(5px 6px 0 var(--shadow)); /* 번지지 않는 단단한 그림자 */
+  /* 박스는 가만히 있고 양만 마우스를 따라 살짝 움직임 */
+  transform: translate(calc(var(--x) * 20px), calc(var(--y) * 14px));
+  transition: transform 150ms ease-out;
+  animation: float 3s ease-in-out infinite alternate; /* 둥실둥실 */
+}
+@keyframes float {
+  to {
+    translate: 0 -6px;
+  }
+}
+
+.wool {
+  fill: var(--wool);
+  transition: fill 400ms;
+}
+
+/* 털 덩어리와 소용돌이의 움직임은 JS(poster.js)가 용수철 계산으로 직접 넣어줌
+   (CSS transition을 쓰면 한 박자 늦게 따라와서 뻣뻣해 보였음) */
+
+/* 가만히 있어도 털이 숨 쉬듯 살짝 커졌다 작아짐 (덩어리마다 시작 시간을 다르게) */
+.puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 2s ease-in-out infinite alternate;
+
+  &:nth-child(3n) {
+    animation-delay: -0.7s;
+  }
+  &:nth-child(3n + 1) {
+    animation-delay: -1.4s;
+  }
+}
+@keyframes breathe {
+  to {
+    scale: 1.07;
+  }
+}
+
+.swirl {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ear,
+.face,
+.nose {
+  fill: var(--head);
+}
+.nose {
+  fill: var(--wool);
+}
+.eye {
+  fill: white;
+}
+.pupil {
+  fill: oklch(0.2 0.02 40);
+  /* 눈동자가 마우스 쪽으로 움직임 */
+  transform: translate(calc(var(--x) * 6px), calc(var(--y) * 6px));
+}
+
+/* ---------- 5. 도장 ---------- */
+.stamp {
+  position: absolute;
+  padding: 0.3em 0.5em;
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none; /* 도장이 클릭을 막지 않게 */
+  translate: -50% -50%; /* 클릭한 점이 도장의 가운데가 되게 */
+  animation: stamp-in 250ms ease-out;
+}
+@keyframes stamp-in {
+  from {
+    scale: 2;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+/* ---------- 6. 반응형 ----------
+   기본 규칙보다 "뒤에" 써야 덮어쓸 수 있어서 파일 맨 아래에 둠 */
+
+/* (2) 좁은 화면이거나 세로로 긴 화면(모바일)이면 위에서 아래로 쌓음 */
+@media (max-width: 600px), (orientation: portrait) {
+  .poster {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+  .top {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+  .title {
+    grid-column: 1;
+    grid-row: 2;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    /* 화면 폭에서 여백을 빼고, 글자 수(약 6)로 나눠서 한 줄에 딱 맞게 */
+    font-size: calc((100vw - 4rem) / 6.1);
+    line-height: 1.05;
+    translate: none;
+  }
+  /* 가로쓰기에서는 위쪽이 아니라 왼쪽(앞 글자 쪽)을 띄움 */
+  .title em {
+    margin: 0 0 0 0.12em;
+  }
+  .sub {
+    grid-column: 1;
+    grid-row: 3;
+    writing-mode: horizontal-tb;
+    padding: 0.25rem 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    text-align: center;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+  }
+  .frame {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .bottom {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .year {
+    font-size: clamp(1.8rem, 13vw, 2.9rem);
+  }
+}
+
+/* (2-1) 쌓는 배치인데 화면이 낮으면(가로로 눕힌 폰 등): 제목이 높이를 넘지 않게 글자 크기에 높이 기준(11vh)을 추가 */
+@media (max-width: 600px) and (max-height: 600px), (orientation: portrait) and (max-height: 600px) {
+  .title {
+    font-size: min(calc((100vw - 4rem) / 6.1), 11vh);
+  }
+}
+
+/* (4) 아주 좁은 화면: 맨 위 줄 가운데 문구(.mid)를 둘째 줄 가운데로 내려서 한 줄에 억지로 넣지 않음 */
+@media (max-width: 440px) {
+  .top .mid {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* 움직임을 줄이고 싶은 사용자 설정 */
+@media (prefers-reduced-motion: reduce) {
+  .sheep,
+  .puff,
+  .stamp {
+    animation: none;
   }
 }
