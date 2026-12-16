@@ -82,7 +82,11 @@ body {
   row-gap: 0.75rem;
   column-gap: clamp(1.5rem, 4vw, 3.5rem); /* 액자와 세로 제목 사이 간격 */
   cursor: crosshair;
-  background-image: radial-gradient(ellipse at 25% 15%, oklch(1 0 0 / 0.3), transparent 60%);
+  background-image: radial-gradient(
+    ellipse at 25% 15%,
+    oklch(1 0 0 / 0.3),
+    transparent 60%
+  );
 
   /* 이중 테두리 */
   &::before {
@@ -495,7 +499,8 @@ body {
 }
 
 /* (2-1) 쌓는 배치인데 화면이 낮으면(가로로 눕힌 폰 등): 제목이 높이를 넘지 않게 글자 크기에 높이 기준(11vh)을 추가 */
-@media (max-width: 600px) and (max-height: 600px), (orientation: portrait) and (max-height: 600px) {
+@media (max-width: 600px) and (max-height: 600px),
+  (orientation: portrait) and (max-height: 600px) {
   .title {
     font-size: min(calc((100vw - 4rem) / 6.1), 11vh);
   }
