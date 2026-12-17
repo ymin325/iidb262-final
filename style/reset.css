@@ -1,18 +1,18 @@
-/* Box sizing rules */
+/* 박스 크기 계산: 테두리·안쪽 여백을 크기 안에 포함 */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-/* Prevent font size inflation */
+/* 모바일에서 글자가 멋대로 커지지 않게 */
 html {
   -moz-text-size-adjust: none;
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
 }
 
-/* Remove default margin in favour of better control in authored CSS */
+/* 기본 바깥 여백 없애기 (여백은 내가 직접 줌) */
 body,
 h1,
 h2,
@@ -26,19 +26,19 @@ dd {
   margin-block: 0;
 }
 
-/* Remove list styles on ul, ol elements with a list role, which suggests default styling will be removed */
+/* 목록(ul, ol)의 점·숫자 없애기 */
 ul[role="list"],
 ol[role="list"] {
   list-style: none;
 }
 
-/* Set core body defaults */
+/* body 기본값 */
 body {
   min-height: 100vh;
   line-height: 1.5;
 }
 
-/* Set shorter line heights on headings and interactive elements */
+/* 제목, 버튼 같은 곳은 줄 간격을 좁게 */
 h1,
 h2,
 h3,
@@ -49,7 +49,7 @@ label {
   line-height: 1.1;
 }
 
-/* Balance text wrapping on headings */
+/* 제목 줄바꿈이 한쪽으로 쏠리지 않게 */
 h1,
 h2,
 h3,
@@ -57,13 +57,13 @@ h4 {
   text-wrap: balance;
 }
 
-/* A elements that don't have a class get default styles */
+/* 클래스 없는 링크(a)의 기본 스타일 */
 a:not([class]) {
   text-decoration-skip-ink: auto;
   color: currentColor;
 }
 
-/* Make images easier to work with */
+/* 이미지 다루기 쉽게 (폭 넘치지 않게) */
 img,
 picture,
 iframe,
@@ -74,7 +74,7 @@ svg {
   display: block;
 }
 
-/* Inherit fonts for inputs and buttons */
+/* 입력창, 버튼도 같은 글꼴 쓰기 */
 input,
 button,
 textarea,
@@ -83,12 +83,12 @@ select {
   font-size: inherit;
 }
 
-/* Make sure textareas without a rows attribute are not tiny */
+/* 글상자(textarea)가 너무 작지 않게 */
 textarea:not([rows]) {
   min-height: 10em;
 }
 
-/* Anything that has been anchored to should have extra scroll margin */
+/* 링크로 이동했을 때 위쪽에 여유 두기 */
 :target {
   scroll-margin-block: 5ex;
 }
